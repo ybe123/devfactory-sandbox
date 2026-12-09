@@ -37,7 +37,7 @@ concurrency:
 jobs:
   agent:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -76,23 +76,23 @@ jobs:
           fetch-depth: 1
       - name: Claude Code CLI (pinned version, sha512 verified, no install script)
         if: env.DRY_RUN == 'false'
-        run: sudo -E python3 trusted/.devfactory/install_claude.py
+        run: sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID python3 trusted/.devfactory/install_claude.py
       - name: Isolated agent user and its copy of the work tree
-        run: sudo -E bash trusted/.devfactory/agent_user.sh
+        run: sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID bash trusted/.devfactory/agent_user.sh
       - name: Anthropic identity token (GitHub OIDC), handed to the agent user as a file
         if: env.DRY_RUN == 'false'
         run: python3 trusted/.devfactory/oidc_token.py
       - name: Network lock for the agent user (Anthropic API only, DNS blocked), then canaries
-        run: sudo -E bash trusted/.devfactory/netlock.sh apply && sudo -E bash trusted/.devfactory/netlock.sh canary
+        run: sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID bash trusted/.devfactory/netlock.sh apply && sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID bash trusted/.devfactory/netlock.sh canary
       - name: Agent (or deterministic dry run), as the agent user, bounded turns and time
         timeout-minutes: 15
-        run: sudo -E bash trusted/.devfactory/run_agent.sh
+        run: sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID bash trusted/.devfactory/run_agent.sh
       - name: Tests of the result, as the agent user, under the same lock
         timeout-minutes: 4
-        run: sudo -E bash trusted/.devfactory/run_tests.sh
+        run: sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID bash trusted/.devfactory/run_tests.sh
       - name: Stop every agent process, then freeze the patch in the pristine work tree
         if: always()
-        run: sudo -E bash trusted/.devfactory/collect.sh
+        run: sudo --preserve-env=GITHUB_WORKSPACE,RUNNER_TEMP,KEY,ROLE,BASE,MAX_TURNS,DRY_RUN,BRIEF,ANTHROPIC_FEDERATION_RULE_ID,ANTHROPIC_ORGANIZATION_ID bash trusted/.devfactory/collect.sh
       - name: Report (trusted; the agent's files are data)
         run: python3 trusted/.devfactory/report.py --patch "$RUNNER_TEMP/patch.diff" --out "$RUNNER_TEMP/report.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
@@ -105,7 +105,7 @@ jobs:
 
   publish:
     needs: agent
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: devfactory-publish        # the only job that can read the App key (environment secret, main only)
     permissions:

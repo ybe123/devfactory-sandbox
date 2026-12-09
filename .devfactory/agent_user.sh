@@ -3,6 +3,7 @@
 # configuration can be planted against the privileged runner), a private home, no sudo, no group, no login shell.
 # Test tooling lives in a root-owned virtual environment the agent can use but not change.
 set -euo pipefail
+: "${GITHUB_WORKSPACE:?explicit workspace required}" "${RUNNER_TEMP:?explicit temp directory required}"
 AGENT_USER=devfactory-agent
 ROOT=/opt/devfactory
 id "$AGENT_USER" >/dev/null 2>&1 || useradd --system --create-home --home-dir "/home/$AGENT_USER" \

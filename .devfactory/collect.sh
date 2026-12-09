@@ -2,6 +2,8 @@
 # Stop every agent process, then bring the agent's REGULAR files back into the pristine work tree (runner user's git,
 # never the agent's) and freeze the patch (agent job, root wrapper). Data files go to RUNNER_TEMP, size-bounded.
 set -euo pipefail
+: "${GITHUB_WORKSPACE:?explicit workspace required}" "${RUNNER_TEMP:?explicit temp directory required}"
+: "${BASE:?explicit base commit required}"
 AGENT_USER=devfactory-agent
 HOME_DIR="/home/$AGENT_USER"
 WORK="${GITHUB_WORKSPACE:-$PWD}/work"
